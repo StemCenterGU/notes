@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { invalidateUser, getAuthedUser } from '@/lib/auth'
+import { claimRoleForNewUser } from '@/lib/roster'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,12 +24,15 @@ export async function GET() {
   }
 
   try {
+    // Honour a roster invite an admin created before this person signed in.
+    const role = await claimRoleForNewUser(authUser.email)
+
     const created = await prisma.user.create({
       data: {
         supabaseId: authUser.id,
         email: authUser.email,
         name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0],
-        role: 'STUDENT',
+        role,
         kudosPoints: 0,
       },
     })

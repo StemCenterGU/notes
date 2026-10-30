@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { MY_NOTE_SELECT, shapeMyNotes } from '@/lib/note-select'
+import { claimRoleForNewUser } from '@/lib/roster'
 import { getAuthedUser } from '@/lib/auth'
 import { invalidateUser } from '@/lib/auth'
 import { cached } from '@/lib/ttl-cache'
@@ -30,13 +31,17 @@ export async function GET() {
     // First sign-in: create the row before anything reads against it.
     let dbUser = existing
     if (!dbUser) {
+      // An admin may have put this address on the tutor roster before the
+      // person ever signed in; that assignment applies now.
+      const role = await claimRoleForNewUser(authUser.email)
+
       try {
         dbUser = await prisma.user.create({
           data: {
             supabaseId: authUser.id,
             email: authUser.email,
             name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0],
-            role: 'STUDENT',
+            role,
             kudosPoints: 0,
           },
         })
