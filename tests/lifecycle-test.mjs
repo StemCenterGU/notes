@@ -1,7 +1,7 @@
 // Full lifecycle: student uploads -> tutor reviews -> publish -> student sees it -> access code view
 const SB = 'https://hodbzklmyvarnwdvdhle.supabase.co'
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const APP = 'http://localhost:3000'
+const APP = process.env.APP_URL || 'http://localhost:3000'
 const PW = 'GuNotes!2026'
 
 async function login(email) {

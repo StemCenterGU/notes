@@ -2,7 +2,7 @@ import { readFileSync } from 'fs'
 
 const SB = 'https://hodbzklmyvarnwdvdhle.supabase.co'
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZGJ6a2xteXZhcm53ZHZkaGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzMTA5NzQsImV4cCI6MjEwODg4Njk3NH0.OiXJ1c1XGJqAQBhzqHqW3qTN4e8xh0_gaHITzdXcjBQ'
-const APP = 'http://localhost:3000'
+const APP = process.env.APP_URL || 'http://localhost:3000'
 const PW = 'GuNotes!2026'
 
 const ACCOUNTS = {

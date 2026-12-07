@@ -15,7 +15,9 @@
     "test:flow": "node tests/lifecycle-test.mjs",
     "test:files": "node tests/filetype-test.mjs",
     "bench": "node tests/bench.mjs",
-    "test:all": "node tests/e2e-test.mjs && node tests/lifecycle-test.mjs && node tests/filetype-test.mjs"
+    "test:all": "node tests/e2e-test.mjs && node tests/lifecycle-test.mjs && node tests/filetype-test.mjs && node tests/roster-test.mjs && node tests/raffle-test.mjs",
+    "test:roster": "node tests/roster-test.mjs",
+    "test:raffle": "node tests/raffle-test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

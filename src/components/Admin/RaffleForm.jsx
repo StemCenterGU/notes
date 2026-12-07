@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Trash2 } from "lucide-react"
 import Image from "next/image"
+import { toDateTimeLocal } from "@/lib/utils"
 
 export default function RaffleForm({ raffle, onSubmit, onCancel }) {
   const [title, setTitle] = useState("")
@@ -20,8 +21,8 @@ export default function RaffleForm({ raffle, onSubmit, onCancel }) {
     if (raffle) {
       setTitle(raffle.title)
       setDescription(raffle.description || "")
-      setStartTime(new Date(raffle.startTime).toISOString().slice(0, 16))
-      setEndTime(new Date(raffle.endTime).toISOString().slice(0, 16))
+      setStartTime(toDateTimeLocal(raffle.startTime))
+      setEndTime(toDateTimeLocal(raffle.endTime))
       setPrizes(
         raffle.raffle_prizes.length > 0
           ? raffle.raffle_prizes.map((p) => ({ ...p, file: null }))
@@ -78,7 +79,15 @@ export default function RaffleForm({ raffle, onSubmit, onCancel }) {
     await fetch(endpoint, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description, startTime, endTime, prizes: prizesToSubmit }),
+      body: JSON.stringify({
+        title,
+        description,
+        // The inputs hold local wall-clock time; convert here, in the user's zone,
+        // or a UTC server (Vercel) would read "19:00" as 19:00 UTC.
+        startTime: new Date(startTime).toISOString(),
+        endTime: new Date(endTime).toISOString(),
+        prizes: prizesToSubmit,
+      }),
     })
     onSubmit()
   }

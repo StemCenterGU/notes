@@ -12,6 +12,7 @@ import {
   Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { TermsAndStaff } from "@/components/lead-tutor/terms-and-staff"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -443,6 +444,8 @@ export default function CoursesManagementPage() {
       )}
 
       {/* Department Dialog */}
+      <TermsAndStaff />
+
       <Dialog open={deptDialogOpen} onOpenChange={setDeptDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

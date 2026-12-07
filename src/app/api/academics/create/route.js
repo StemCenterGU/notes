@@ -53,10 +53,36 @@ export async function POST(request) {
         }
         result = await prisma.course.create({ data: createData })
         break
-      case 'professor':
-        result = await prisma.professor.create({ data: createData })
+      // Neither table has a unique constraint, so without these checks a second
+      // "Fall 2026" (or the same professor twice) shows up as a duplicate in
+      // every upload and filter dropdown.
+      case 'professor': {
+        const name = typeof createData.name === 'string' ? createData.name.trim() : ''
+        if (!name) {
+          return NextResponse.json({ error: 'Professor name is required' }, { status: 400 })
+        }
+        const existing = await prisma.professor.findFirst({
+          where: { name: { equals: name, mode: 'insensitive' } },
+          select: { id: true },
+        })
+        if (existing) {
+          return NextResponse.json({ error: `${name} is already in the list.` }, { status: 409 })
+        }
+        result = await prisma.professor.create({ data: { ...createData, name } })
         break
-      case 'semester':
+      }
+      case 'semester': {
+        const year = Number(createData.year)
+        const existing = await prisma.semester.findFirst({
+          where: { name: { equals: String(createData.name ?? ''), mode: 'insensitive' }, year },
+          select: { id: true },
+        })
+        if (existing) {
+          return NextResponse.json(
+            { error: `${createData.name} ${year} already exists.` },
+            { status: 409 }
+          )
+        }
         result = await prisma.semester.create({ data: createData })
         // Format semester name as "Spring 2025" for display consistency
         result = {
@@ -64,6 +90,7 @@ export async function POST(request) {
           name: `${result.name} ${result.year}`,
         }
         break
+      }
       default:
         return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
     }

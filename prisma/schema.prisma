@@ -13,26 +13,27 @@ datasource db {
 }
 
 model User {
-  id                 String        @id @default(cuid())
-  email              String        @unique
+  id                 String         @id @default(cuid())
+  email              String         @unique
   name               String?
-  role               Role          @default(STUDENT)
-  supabaseId         String        @unique
-  kudosPoints        Int           @default(0)
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  role               Role           @default(STUDENT)
+  supabaseId         String         @unique
+  kudosPoints        Int            @default(0)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
   notes              Note[]
   reviews            Review[]
   raffleEntries      RaffleEntry[]
   UserCourses        UserCourses[]
-  createdCourses      Course[]      @relation("CreatedCourses")
-  createdProfessors   Professor[]   @relation("CreatedProfessors")
-  createdSemesters    Semester[]    @relation("CreatedSemesters")
-  createdDepartments  Department[]  @relation("CreatedDepartments")
-  createdAccessCodes  AccessCode[]  @relation("CreatedAccessCodes")
-  verifiedNotes       Note[]        @relation("VerifiedNotes")
-  createdTags         Tag[]         @relation("CreatedTags")
-  tutorReviews        TutorReview[] @relation("TutorReviews")
+  createdCourses     Course[]       @relation("CreatedCourses")
+  createdProfessors  Professor[]    @relation("CreatedProfessors")
+  createdSemesters   Semester[]     @relation("CreatedSemesters")
+  createdDepartments Department[]   @relation("CreatedDepartments")
+  createdAccessCodes AccessCode[]   @relation("CreatedAccessCodes")
+  verifiedNotes      Note[]         @relation("VerifiedNotes")
+  createdTags        Tag[]          @relation("CreatedTags")
+  tutorReviews       TutorReview[]  @relation("TutorReviews")
+  rosterInvites      RosterInvite[] @relation("RosterInvites")
 
   @@map("user_roles")
 }
@@ -227,7 +228,7 @@ model TutorReview {
   noteId     String
   reviewerId String
   comment    String
-  rating     Int            // 1-5 quality score
+  rating     Int // 1-5 quality score
   decision   ReviewDecision
   createdAt  DateTime       @default(now())
   note       Note           @relation(fields: [noteId], references: [id], onDelete: Cascade)
@@ -263,27 +264,27 @@ model NoteTag {
 
 // Secure Temporary Access System
 model AccessCode {
-  id           String           @id @default(cuid())
-  code         String           @unique
-  createdBy    User             @relation("CreatedAccessCodes", fields: [createdById], references: [id])
-  createdById  String
+  id          String @id @default(cuid())
+  code        String @unique
+  createdBy   User   @relation("CreatedAccessCodes", fields: [createdById], references: [id])
+  createdById String
 
   // Time settings
-  duration     Int?             // Duration in minutes (if set)
-  expiresAt    DateTime         // When the code expires
+  duration  Int? // Duration in minutes (if set)
+  expiresAt DateTime // When the code expires
 
   // Session tracking
-  activatedAt  DateTime?        // When student first used the code
-  deviceId     String?          // Lock to one device
-  studentEmail String?          // Who used it
-  lastHeartbeat DateTime?       // Last activity timestamp
+  activatedAt   DateTime? // When student first used the code
+  deviceId      String? // Lock to one device
+  studentEmail  String? // Who used it
+  lastHeartbeat DateTime? // Last activity timestamp
 
-  isUsed       Boolean          @default(false)
-  isRevoked    Boolean          @default(false)
+  isUsed    Boolean @default(false)
+  isRevoked Boolean @default(false)
 
-  createdAt    DateTime         @default(now())
+  createdAt DateTime @default(now())
 
-  notes        AccessCodeNote[]
+  notes AccessCodeNote[]
 
   @@index([code])
   @@index([createdById])
@@ -300,4 +301,28 @@ model AccessCodeNote {
   @@unique([accessCodeId, noteId])
   @@index([accessCodeId])
   @@map("access_code_notes")
+}
+
+/// A role assigned to an email address before that person has an account.
+///
+/// Users sign in through Microsoft SSO, so an account only exists after the
+/// first sign-in -- and User.supabaseId is required, so there is no way to
+/// create a row for someone who has not signed in yet. The admin still needs
+/// to hand a CSV of fifty tutors to the system in August and have it work in
+/// September.
+///
+/// So an upload writes here for anyone without an account. On first sign-in
+/// the user-creation path looks for a matching unclaimed invite and uses its
+/// role instead of the STUDENT default, then stamps claimedAt.
+model RosterInvite {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  role        Role
+  createdAt   DateTime  @default(now())
+  claimedAt   DateTime?
+  invitedById String?
+  invitedBy   User?     @relation("RosterInvites", fields: [invitedById], references: [id])
+
+  @@index([claimedAt])
+  @@map("roster_invites")
 }
