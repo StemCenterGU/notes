@@ -1,5 +1,5 @@
 const SB='https://hodbzklmyvarnwdvdhle.supabase.co', ANON=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const APP='http://localhost:3000', PW='GuNotes!2026'
+const APP=process.env.APP_URL || 'http://localhost:3000', PW='GuNotes!2026'
 async function login(e){const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:PW})});const s=await r.json();return `sb-hodbzklmyvarnwdvdhle-auth-token=base64-${Buffer.from(JSON.stringify(s)).toString('base64')}`}
 const lead=await login('leadtutor@gannon.edu'), student=await login('student@gannon.edu')
 const boot=await (await fetch(APP+'/api/bootstrap',{headers:{Cookie:student}})).json()

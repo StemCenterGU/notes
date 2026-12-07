@@ -66,6 +66,9 @@ function DashboardContent() {
   const [pendingDeleteId, setPendingDeleteId] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState(null)
+  // Without this a failed load renders as "No notes yet", which reads as
+  // lost data rather than a hiccup.
+  const [loadError, setLoadError] = useState(false)
 
   // Everything below comes from one request. Re-fetching after a mutation
   // re-reads the whole bundle, which is still a single round-trip.
@@ -74,8 +77,10 @@ function DashboardContent() {
       const res = await fetch("/api/bootstrap")
       if (!res.ok) {
         console.error("Bootstrap failed:", await res.text())
+        setLoadError(true)
         return
       }
+      setLoadError(false)
       const data = await res.json()
       setUser(data.user)
       setNotes(data.notes || [])
@@ -83,6 +88,7 @@ function DashboardContent() {
       setActiveRaffle(data.activeRaffle ?? null)
     } catch (err) {
       console.error("Error loading dashboard:", err)
+      setLoadError(true)
     }
   }, [])
 
@@ -189,6 +195,15 @@ function DashboardContent() {
             </TabsList>
 
             <TabsContent value="notes" className="mt-6">
+              {loadError && !loading && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <span>Couldn&apos;t load your dashboard.</span>
+                  <button type="button" onClick={loadAll} className="font-medium underline underline-offset-2">
+                    Retry
+                  </button>
+                </div>
+              )}
+
               {deleteError && (
                 <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   {deleteError}
@@ -207,7 +222,7 @@ function DashboardContent() {
                     </div>
                   ))}
                 </div>
-              ) : (
+              ) : loadError && notes.length === 0 ? null : (
                 <NotesList
                   notes={notes}
                   onEdit={setEditingNote}

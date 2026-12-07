@@ -10,6 +10,12 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { AuthShell, GoogleButton, AuthDivider, AuthError } from '@/components/auth/AuthShell'
+import { safeRedirectPath } from '@/lib/safe-redirect'
+
+// Read at click time rather than via useSearchParams, which would force a
+// Suspense boundary around the whole page for one value.
+const postLoginPath = () =>
+  safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'))
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -30,16 +36,19 @@ export default function LoginPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      router.push('/dashboard')
+      // Pages that bounce here (e.g. /access) pass ?redirect= so the user lands
+      // back where they started instead of on the dashboard.
+      router.push(postLoginPath())
       router.refresh()
     }
   }
 
   const handleGoogleLogin = async () => {
     setLoading(true)
+    const next = encodeURIComponent(postLoginPath())
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${next}` },
     })
     if (error) {
       setError(error.message)

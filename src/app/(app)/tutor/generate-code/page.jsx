@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Copy, Clock, FileText, Check, Loader2, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { toDateTimeLocal } from '@/lib/utils'
 
 export default function GenerateCodePage() {
   const { user, isLoading: authLoading } = useUser()
@@ -338,7 +339,7 @@ export default function GenerateCodePage() {
                       type="datetime-local"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      min={new Date().toISOString().slice(0, 16)}
+                      min={toDateTimeLocal(new Date())}
                     />
                   </div>
                 )}

@@ -163,6 +163,23 @@ export async function POST(req) {
         },
       })
 
+      // Each upload is an entry in the raffle running right now, as the
+      // dashboard and About page promise. This was dropped in the Supabase ->
+      // Prisma migration ("Raffle logic can be added here later"), which left
+      // every raffle with zero entries and nothing to draw. Deleting the note
+      // removes its entry (see DELETE /api/notes/[id]).
+      const now = new Date()
+      const activeRaffle = await tx.raffle.findFirst({
+        where: { startTime: { lte: now }, endTime: { gte: now } },
+        orderBy: { startTime: 'desc' },
+        select: { id: true },
+      })
+      if (activeRaffle) {
+        await tx.raffleEntry.create({
+          data: { raffleId: activeRaffle.id, userId: dbUser.id, noteId: newNote.id },
+        })
+      }
+
       return newNote
     })
 

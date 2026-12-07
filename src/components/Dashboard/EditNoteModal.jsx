@@ -31,8 +31,10 @@ export default function EditNoteModal({ note, academics, isOpen, onClose, onNote
     if (note) {
       setTitle(note.title)
       setDescription(note.description || "")
-      setCourseId(note.courseId)
-      setSemesterId(note.semesterId)
+      // Dashboard notes carry the relation (note.course.id), not the raw
+      // foreign key, so reading only note.courseId opened the form blank.
+      setCourseId(note.courseId ?? note.course?.id ?? "")
+      setSemesterId(note.semesterId ?? note.semester?.id ?? "")
       setError("")
     }
   }, [note])
@@ -113,7 +115,7 @@ export default function EditNoteModal({ note, academics, isOpen, onClose, onNote
               <SelectContent>
                 {academics.semesters.map((sem) => (
                   <SelectItem key={sem.id} value={sem.id}>
-                    {sem.name} {sem.year}
+                    {sem.name}
                   </SelectItem>
                 ))}
               </SelectContent>

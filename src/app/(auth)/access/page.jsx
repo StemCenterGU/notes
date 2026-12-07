@@ -33,10 +33,15 @@ function AccessCodeContent() {
     }
   }, [expired])
 
+  // Codes use digits AND letters (see CODE_ALPHABET in /api/access-codes).
+  // This used to strip non-digits, so any code with a letter -- nearly all
+  // of them -- could not be typed in.
+  const clean = (v) => v.toUpperCase().replace(/[^0-9A-Z]/g, '')
+
   const handleChange = (index, value) => {
     if (value.length > 1) {
       // Handle paste
-      const digits = value.replace(/\D/g, '').slice(0, 6).split('')
+      const digits = clean(value).slice(0, 6).split('')
       const newCode = [...code]
       digits.forEach((digit, i) => {
         if (index + i < 6) {
@@ -48,7 +53,7 @@ function AccessCodeContent() {
       inputRefs.current[lastIndex]?.focus()
     } else {
       const newCode = [...code]
-      newCode[index] = value.replace(/\D/g, '')
+      newCode[index] = clean(value).slice(-1)
       setCode(newCode)
       if (value && index < 5) {
         inputRefs.current[index + 1]?.focus()
@@ -68,7 +73,7 @@ function AccessCodeContent() {
 
     const fullCode = code.join('')
     if (fullCode.length !== 6) {
-      setError('Please enter a 6-digit code')
+      setError('Please enter the 6-character code')
       return
     }
 
@@ -123,7 +128,7 @@ function AccessCodeContent() {
           </div>
           <CardTitle className="text-2xl">Enter Access Code</CardTitle>
           <CardDescription>
-            Enter the 6-digit code provided by your tutor to view the notes
+            Enter the 6-character code provided by your tutor to view the notes
           </CardDescription>
         </CardHeader>
         <CardContent className="px-0 pb-0">
@@ -134,7 +139,10 @@ function AccessCodeContent() {
                   key={index}
                   ref={(el) => (inputRefs.current[index] = el)}
                   type="text"
-                  inputMode="numeric"
+                  inputMode="text"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
                   maxLength={6}
                   value={digit}
                   onChange={(e) => handleChange(index, e.target.value)}
